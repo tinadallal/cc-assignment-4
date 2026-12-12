@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00028",
+  "customer_id": "c-0010",
+  "created_at": "2026-12-05T22:02:00+00:00",
+  "channel": "email",
+  "product": "Office chair",
+  "subject": "Charged twice",
+  "body": "Hi, I was charged twice for order ORD-429794. Please refund the duplicate payment of 122.83 EUR as soon as possible, this is not acceptable."
+}

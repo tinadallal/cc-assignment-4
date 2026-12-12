@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00021",
+  "customer_id": "c-0002",
+  "created_at": "2026-12-02T00:12:00+00:00",
+  "channel": "email",
+  "product": "Keyboard",
+  "subject": "App crashes on startup",
+  "body": "The mobile app crashes every time I open it on Android 15 after the latest update. Clearing the cache did not help."
+}

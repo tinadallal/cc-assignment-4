@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00022",
+  "customer_id": "c-0003",
+  "created_at": "2026-12-08T05:37:00+00:00",
+  "channel": "email",
+  "product": "Headphones",
+  "subject": "Charged twice",
+  "body": "Hi, I was charged twice for order ORD-872927. Please refund the duplicate payment of 544.07 EUR as soon as possible, this is not acceptable."
+}

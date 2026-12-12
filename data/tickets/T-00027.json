@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00027",
+  "customer_id": "c-0005",
+  "created_at": "2026-12-02T22:41:00+00:00",
+  "channel": "chat",
+  "product": "Headphones",
+  "subject": "Factura incorrecta",
+  "body": "Hola, la factura del pedido ORD-318172 tiene un NIF equivocado. ¿Podéis emitir una nueva? Gracias."
+}

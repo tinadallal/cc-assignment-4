@@ -1,0 +1,16 @@
+local.settings.json
+.env
+.env.*
+infra/.env.deployed
+*.pem
+*.key
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.python_packages/
+.azurite/
+__azurite*
+__blobstorage__/
+__queuestorage__/
+*.zip

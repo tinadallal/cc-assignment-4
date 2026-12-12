@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00026",
+  "customer_id": "c-0005",
+  "created_at": "2026-12-04T05:11:00+00:00",
+  "channel": "web",
+  "product": "Headphones",
+  "subject": "Headphones stopped working",
+  "body": "My Headphones stopped turning on after two days. I tried another cable and another socket. Order ORD-622798. Can you send a replacement?"
+}

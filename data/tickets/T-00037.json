@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00037",
+  "customer_id": "c-0009",
+  "created_at": "2026-12-10T03:14:00+00:00",
+  "channel": "phone",
+  "product": "Office chair",
+  "subject": "Cannot log in",
+  "body": "Since this morning I cannot log in to my account, the password reset email never arrives. I am blocked and cannot see my invoices."
+}

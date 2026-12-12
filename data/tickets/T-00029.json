@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00029",
+  "customer_id": "c-0010",
+  "created_at": "2026-12-11T13:41:00+00:00",
+  "channel": "web",
+  "product": "Laptop",
+  "subject": "App crashes on startup",
+  "body": "The mobile app crashes every time I open it on Android 15 after the latest update. Clearing the cache did not help."
+}

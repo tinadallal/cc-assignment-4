@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00024",
+  "customer_id": "c-0004",
+  "created_at": "2026-12-06T07:49:00+00:00",
+  "channel": "phone",
+  "product": "Headphones",
+  "subject": "Change delivery address",
+  "body": "Could you change the delivery address for order ORD-783264? I moved last week. Not urgent, it ships next month."
+}

@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00005",
+  "customer_id": "c-0012",
+  "created_at": "2026-12-12T06:23:00+00:00",
+  "channel": "chat",
+  "product": "Monitor",
+  "subject": "Monitor stopped working",
+  "body": "My Monitor stopped turning on after two days. I tried another cable and another socket. Order ORD-272824. Can you send a replacement?"
+}

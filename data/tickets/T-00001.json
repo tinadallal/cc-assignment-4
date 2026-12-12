@@ -1,0 +1,9 @@
+{
+  "ticket_id": "T-00001",
+  "customer_id": "c-0008",
+  "created_at": "2026-12-03T02:19:00+00:00",
+  "channel": "email",
+  "product": "Laptop",
+  "subject": "Laptop stopped working",
+  "body": "My Laptop stopped turning on after two days. I tried another cable and another socket. Order ORD-418031. Can you send a replacement?"
+}

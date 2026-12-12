@@ -1,0 +1,19 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "DataStorage__blobServiceUri": "https://<data-storage-account>.blob.core.windows.net",
+    "DataStorage__queueServiceUri": "https://<data-storage-account>.queue.core.windows.net",
+    "INCOMING_CONTAINER": "incoming",
+    "COSMOS_ENDPOINT": "https://<cosmos-account>.documents.azure.com:443/",
+    "COSMOS_DATABASE": "support",
+    "COSMOS_CONTAINER": "tickets",
+    "AI_ENDPOINT": "https://<ai-services-account>.openai.azure.com",
+    "AI_DEPLOYMENT": "<deployment-name>",
+    "AI_TIMEOUT_S": "20",
+    "AI_MAX_ATTEMPTS": "4",
+    "AI_RETRY_SCHEDULE": "0 */5 * * * *",
+    "AI_RETRY_BATCH": "20"
+  }
+}
