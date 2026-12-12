@@ -1,4 +1,4 @@
-"""Assignment 4 - support-ticket pipeline.
+r"""Assignment 4 - support-ticket pipeline.
 
   incoming/<ticket>.json --BlobCreated/Event Grid--> ingest
         parse (deterministic)  ->  AI classify (Azure OpenAI, MI auth)  ->  Cosmos DB upsert
