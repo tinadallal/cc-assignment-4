@@ -1,0 +1,67 @@
+# Keyless configuration, 13 Dec 2026
+$ az storage account show -n stcca4cdded8 --query '{allowSharedKeyAccess, allowBlobPublicAccess, accessTier}'
+{
+  "accessTier": "Hot",
+  "allowBlobPublicAccess": false,
+  "allowSharedKeyAccess": false,
+  "minimumTlsVersion": "TLS1_2"
+}
+$ az cosmosdb show -n cosmos-cc-a4-cdded8 --query '{disableLocalAuth, capabilities}'
+{
+  "capabilities": [
+    "EnableServerless"
+  ],
+  "disableLocalAuth": true
+}
+$ az cognitiveservices account show -n ai-cc-a4-cdded8 --query properties.disableLocalAuth
+{
+  "disableLocalAuth": true,
+  "kind": "AIServices"
+}
+$ az cognitiveservices account deployment list -n ai-cc-a4-cdded8
+Name    Model         Version     Sku             CapacityK_TPM
+------  ------------  ----------  --------------  ---------------
+triage  gpt-4.1-mini  2025-04-14  GlobalStandard  1
+
+$ az functionapp config appsettings list -n func-cc-a4-cdded8 --query '[].name'   # names only: no connection strings, no keys
+AzureWebJobsStorage__accountName
+AzureWebJobsStorage__credential
+DataStorage__blobServiceUri
+DataStorage__queueServiceUri
+INCOMING_CONTAINER
+COSMOS_ENDPOINT
+COSMOS_DATABASE
+COSMOS_CONTAINER
+AI_ENDPOINT
+AI_DEPLOYMENT
+AI_TIMEOUT_S
+AI_MAX_ATTEMPTS
+AI_RETRY_SCHEDULE
+AI_RETRY_BATCH
+
+$ az functionapp show -n func-cc-a4-cdded8 --query 'identity.type, deployment storage auth'
+{
+  "deploymentStorageAuth": "SystemAssignedIdentity",
+  "identity": "SystemAssigned"
+}
+
+$ az role assignment list --assignee <app principal> --all
+Role                            Scope
+------------------------------  -----------------------------------------------------------------------------------------------------------------------------------------------------
+Storage Blob Data Contributor   rg-cc-a4-tinadallal/providers/Microsoft.Storage/storageAccounts/stcca4cdded8
+Storage Blob Data Owner         rg-cc-a4-tinadallal/providers/Microsoft.Storage/storageAccounts/stcca4cdded8
+Storage Queue Data Contributor  rg-cc-a4-tinadallal/providers/Microsoft.Storage/storageAccounts/stcca4cdded8
+Storage Table Data Contributor  rg-cc-a4-tinadallal/providers/Microsoft.Storage/storageAccounts/stcca4cdded8
+Cognitive Services OpenAI User  rg-cc-a4-tinadallal/providers/Microsoft.CognitiveServices/accounts/ai-cc-a4-cdded8
+Principal                             Role
+------------------------------------  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+0def0975-4e56-41d6-a3cd-4036619db95e  …/00000000-0000-0000-0000-000000000002
+0def0975-4e56-41d6-a3cd-4036619db95e  …/00000000-0000-0000-0000-000000000002
+ed867435-48e8-42fa-aad2-2becc339c50e  …/00000000-0000-0000-0000-000000000002
+33570b7b-27ac-442e-a117-c98bcb421eae  …/00000000-0000-0000-0000-000000000002
+0def0975-4e56-41d6-a3cd-4036619db95e  …/00000000-0000-0000-0000-000000000002
+# 00000000-0000-0000-0000-000000000002 = Cosmos DB Built-in Data Contributor
+
+$ az storage blob list --account-name stcca4cdded8 -c incoming --auth-mode key   # keys refused
+Time:2026-12-13T13:01:53.5645664Z
+ErrorCode:KeyBasedAuthenticationNotPermitted

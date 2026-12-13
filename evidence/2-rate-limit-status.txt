@@ -1,0 +1,5 @@
+# Rate-limit test: 40 tickets (T-00001..T-00040) uploaded in one batch at 13:02:44-13:02:47 UTC
+# against a gpt-4.1-mini deployment of 1,000 tokens/minute (~200 tokens per ticket => ~5 tickets/min).
+# Snapshot of ai_status in Cosmos DB every minute (python3 tools/db.py status):
+== 13:02:54
+  done: 2 (needed >1 attempt: 0, retried by timer: 0)

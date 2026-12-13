@@ -1,0 +1,84 @@
+# End to end: ticket document -> Blob Storage -> Event Grid -> ingest -> Azure OpenAI -> Cosmos DB -> query API
+$ tools/upload.sh data/tickets/T-00001.json data/tickets/bad.json
+13:01:59 uploaded T-00001.json
+13:01:59 uploaded bad.json
+
+$ az storage blob list --account-name stcca4cdded8 -c incoming --auth-mode login
+Name          Tier    Created
+------------  ------  -------------------------
+T-00001.json  Hot     2026-12-13T13:01:59+00:00
+bad.json      Hot     2026-12-13T13:01:59+00:00
+
+# The record in Cosmos DB (read with my own Entra ID login, tools/db.py):
+$ python3 tools/db.py item c-0008 T-00001
+{
+  "id": "T-00001",
+  "customerId": "c-0008",
+  "subject": "Laptop stopped working",
+  "body": "My Laptop stopped turning on after two days. I tried another cable and another socket. Order ORD-418031. Can you send a replacement?",
+  "product": "Laptop",
+  "channel": "email",
+  "createdAt": "2026-12-03T02:19:00+00:00",
+  "day": "2026-12-03",
+  "orderIds": [
+    "ORD-418031"
+  ],
+  "mentionsEmail": false,
+  "words": 22,
+  "source": "incoming/T-00001.json",
+  "contentHash": "f59330896bbe451e",
+  "ingestedAt": "2026-12-13T13:02:01.091989+00:00",
+  "aiTries": 1,
+  "ai_status": "done",
+  "ai": {
+    "category": "technical",
+    "sentiment": "negative",
+    "priority": "high",
+    "summary": "Laptop stopped turning on after two days, tried different cable and socket, requesting replacement for order ORD-418031.",
+    "language": "en"
+  },
+  "aiError": null,
+  "aiAttempts": 1,
+  "aiLatencyMs": 1564,
+  "aiTokens": 203,
+  "category": "technical",
+  "sentiment": "negative",
+  "priority": "high",
+  "updatedAt": "2026-12-13T13:02:02.656509+00:00",
+  "_ts": 1797166922
+}
+(point read: 1.00 RU)
+
+# bad.json (no customer_id, no body, truncated JSON) was rejected by validation, not stored:
+$ python3 tools/db.py sql "SELECT c.id FROM c WHERE c.id = 'T-BAD' OR CONTAINS(c.source, 'bad.json')"
+[]
+(0 rows, 2.89 RU on the last page, cross-partition)
+
+# Query endpoint: point read (id + partition key)
+$ tools/query.sh tickets/c-0008/T-00001
+{
+  "id": "T-00001",
+  "customerId": "c-0008",
+  "createdAt": "2026-12-03T02:19:00+00:00",
+  "product": "Laptop",
+  "channel": "email",
+  "subject": "Laptop stopped working",
+  "category": "technical",
+  "sentiment": "negative",
+  "priority": "high",
+  "ai": {
+    "category": "technical",
+    "sentiment": "negative",
+    "priority": "high",
+    "summary": "Laptop stopped turning on after two days, tried different cable and socket, requesting replacement for order ORD-418031.",
+    "language": "en"
+  },
+  "ai_status": "done",
+  "orderIds": [
+    "ORD-418031"
+  ],
+  "body": "My Laptop stopped turning on after two days. I tried another cable and another socket. Order ORD-418031. Can you send a replacement?",
+  "aiLatencyMs": 1564
+}
+(HTTP 200, 3.534833s)
+x-request-charge: 1.00

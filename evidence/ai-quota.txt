@@ -1,0 +1,37 @@
+# 13 Dec 2026: OpenAI quota for this Azure for Students subscription, France Central
+$ az cognitiveservices usage list -l francecentral --query "[?contains(name.value,'mini')]" -o table
+Name                                            Used    Limit
+----------------------------------------------  ------  -------
+OpenAI.GlobalStandard.gpt-4o-mini-finetune      0.0     0.0
+OpenAI.GlobalBatch.gpt-4o-mini                  0.0     0.0
+OpenAI.GlobalStandard.gpt-4o-mini               0.0     0.0
+OpenAI.DataZoneStandard.gpt-4o-mini             0.0     0.0
+OpenAI.DataZoneBatch.gpt-4o-mini                0.0     0.0
+OpenAI.GlobalStandard.gpt-4o-mini-transcribe    0.0     0.0
+OpenAI.GlobalStandard.o3-mini                   0.0     0.0
+OpenAI.GlobalBatch.o3-mini                      0.0     0.0
+OpenAI.DataZoneStandard.o3-mini                 0.0     0.0
+OpenAI.GlobalStandard.o4-mini                   0.0     100.0
+OpenAI.GlobalStandard.o4-mini-finetune          0.0     500.0
+OpenAI.DeveloperTier.o4-mini-finetune           0.0     250.0
+OpenAI.GlobalBatch.o4-mini                      0.0     0.0
+OpenAI.DataZoneBatch.o4-mini                    0.0     0.0
+OpenAI.DataZoneStandard.o4-mini                 0.0     0.0
+OpenAI.GlobalStandard.gpt4.1-mini-finetune      0.0     500.0
+OpenAI.DeveloperTier.gpt4.1-mini-finetune       0.0     500.0
+OpenAI.GlobalStandard.gpt4.1-mini               0.0     200.0
+OpenAI.Standard.gpt4.1-mini                     0.0     0.0
+OpenAI.GlobalBatch.gpt-4.1-mini                 0.0     0.0
+OpenAI.DataZoneStandard.gpt4.1-mini             0.0     0.0
+OpenAI.DataZoneBatch.gpt-4.1-mini               0.0     0.0
+OpenAI.GlobalStandard.gpt-5-mini                0.0     0.0
+OpenAI.DataZoneStandard.gpt-5-mini              0.0     0.0
+OpenAI.GlobalStandard.gpt-realtime-mini         0.0     0.0
+OpenAI.GlobalStandard.gpt-5.1-codex-mini        0.0     0.0
+OpenAI.GlobalStandard.gpt-5.4-mini              0.0     0.0
+OpenAI.GlobalBatch.gpt-5.4-mini                 0.0     0.0
+OpenAI.DataZoneStandard.gpt-5.4-mini            0.0     0.0
+OpenAI.GlobalStandard.gpt-realtime-2.1-mini     0.0     0.0
+AIServices.GlobalStandard.Phi-4-mini-instruct   0.0     20.0
+AIServices.GlobalStandard.Phi-4-mini-reasoning  0.0     20.0
+AIServices.GlobalStandard.grok-3-mini           0.0     0.0

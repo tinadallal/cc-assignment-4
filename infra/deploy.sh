@@ -13,8 +13,8 @@ cd "$(dirname "$0")/.."
 : "${OWNER:?set OWNER, e.g. OWNER=tinadallal}"
 REGION=${REGION:-francecentral}            # storage, Cosmos DB, Functions
 AI_REGION=${AI_REGION:-$REGION}            # where the model is offered to the subscription
-MODEL=${MODEL:-gpt-4o-mini}
-MODEL_VERSION=${MODEL_VERSION:-2024-07-18}
+MODEL=${MODEL:-gpt-4.1-mini}
+MODEL_VERSION=${MODEL_VERSION:-2025-04-14}
 MODEL_SKU=${MODEL_SKU:-GlobalStandard}
 TPM_THOUSANDS=${TPM_THOUSANDS:-1}          # capacity 1 = 1,000 tokens/min: deliberately tiny
 RG=${RG:-rg-cc-a4-$OWNER}
@@ -44,6 +44,15 @@ az role assignment create --assignee-object-id "$ME" --assignee-principal-type U
   --role "Storage Blob Data Contributor" --scope "$ST_ID" -o none 2>/dev/null || true
 az storage account management-policy create -g "$RG" --account-name "$ST" \
   --policy @infra/lifecycle.json -o none
+# Containers: incoming/ for documents, app-package/ for the Function App's deployment
+# package. Created with your login; retried while your new data role propagates.
+for C in incoming app-package; do
+  for i in 1 2 3 4 5 6 7 8; do
+    az storage container create --account-name "$ST" -n "$C" --auth-mode login -o none \
+      --only-show-errors 2>/dev/null && break
+    echo "waiting for the Storage Blob Data Contributor role to propagate..."; sleep 20
+  done
+done
 
 step "Cosmos DB $COSMOS - serverless, Entra ID only"
 if ! az cosmosdb show -g "$RG" -n "$COSMOS" -o none 2>/dev/null; then
@@ -73,9 +82,14 @@ AI_ID=$(az cognitiveservices account show -g "$RG" -n "$AI" --query id -o tsv)
 
 step "Function App $APP - Flex Consumption, Python 3.12, system-assigned identity"
 if ! az functionapp show -g "$RG" -n "$APP" -o none 2>/dev/null; then
+  # The deployment package store must use the identity *from creation*: switching it
+  # afterwards (az functionapp deployment config set) left the deploy service still trying
+  # the account key, which this storage account refuses.
   az functionapp create -g "$RG" -n "$APP" --storage-account "$ST" \
     --flexconsumption-location "$REGION" --runtime python --runtime-version 3.12 \
-    --instance-memory 2048 --disable-app-insights --tags $TAGS -o none
+    --instance-memory 2048 --disable-app-insights --tags $TAGS \
+    --deployment-storage-name "$ST" --deployment-storage-container-name app-package \
+    --deployment-storage-auth-type SystemAssignedIdentity -o none
 fi
 PRINCIPAL=$(az functionapp identity assign -g "$RG" -n "$APP" --query principalId -o tsv)
 
@@ -102,12 +116,10 @@ az functionapp config appsettings set -g "$RG" -n "$APP" -o none --settings \
   COSMOS_ENDPOINT="$COSMOS_ENDPOINT" COSMOS_DATABASE=support COSMOS_CONTAINER=tickets \
   AI_ENDPOINT="$AI_ENDPOINT" AI_DEPLOYMENT="$DEPLOYMENT" AI_TIMEOUT_S=20 AI_MAX_ATTEMPTS=4 \
   AI_RETRY_SCHEDULE="0 */5 * * * *" AI_RETRY_BATCH=20
-# The create command wrote a key-based connection string; it is now redundant - remove it.
+# The create command wrote key-based connection strings; they are now redundant - remove them.
 az functionapp config appsettings delete -g "$RG" -n "$APP" \
-  --setting-names AzureWebJobsStorage -o none 2>/dev/null || true
-
-step "incoming container"
-az storage container create --account-name "$ST" -n incoming --auth-mode login -o none
+  --setting-names AzureWebJobsStorage DEPLOYMENT_STORAGE_CONNECTION_STRING -o none 2>/dev/null || true
+echo "waiting 60 s for the new role assignments to propagate"; sleep 60
 
 step "publish code (remote build on Linux)"
 for i in 1 2 3 4 5; do
