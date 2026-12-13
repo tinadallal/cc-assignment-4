@@ -1,0 +1,44 @@
+# Azure OpenAI requests per minute by HTTP status (Azure Monitor metric AzureOpenAIRequests, split by StatusCode)
+# deployment 'triage' gpt-4.1-mini, 1,000 TPM. Burst of 40 tickets uploaded 13:02:44-13:02:47 UTC.
+$ az monitor metrics list --resource <AI resource> --metric AzureOpenAIRequests --interval PT1M --aggregation Total --filter "StatusCode eq '*'"
+minute    200    408    429
+13:03       2      0     28
+13:04       1      0     54
+13:05       1      0     46
+13:06       1      0     21
+13:07       1      0      2
+13:08       1      0      2
+13:09       1      0      2
+13:10       1      0      2
+13:11       0      1      2
+13:12       1      0      2
+13:13       1      0      2
+13:14       1      0      2
+13:15       1      0      2
+13:16       1      0      3
+13:17       1      0      2
+13:18       1      0      2
+13:19       1      0      2
+13:20       1      0      2
+13:21       1      0      2
+total      19      1    180
+
+# Tokens processed per minute (metric TotalTokens)
+2026-12-13T13:03:00Z	398.0
+2026-12-13T13:04:00Z	194.0
+2026-12-13T13:05:00Z	180.0
+2026-12-13T13:06:00Z	211.0
+2026-12-13T13:07:00Z	195.0
+2026-12-13T13:08:00Z	195.0
+2026-12-13T13:09:00Z	388.0
+2026-12-13T13:10:00Z	198.0
+2026-12-13T13:12:00Z	195.0
+2026-12-13T13:13:00Z	211.0
+2026-12-13T13:14:00Z	192.0
+2026-12-13T13:15:00Z	198.0
+2026-12-13T13:16:00Z	195.0
+2026-12-13T13:17:00Z	193.0
+2026-12-13T13:18:00Z	182.0
+2026-12-13T13:19:00Z	195.0
+2026-12-13T13:20:00Z	195.0
+2026-12-13T13:21:00Z	194.0

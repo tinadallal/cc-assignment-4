@@ -1,0 +1,122 @@
+# Query API and Cosmos DB request charges, 13 Dec 2026 (40 tickets, 12 customers, 1 physical partition)
+
+## Q1 - point read (id + partition key)
+$ tools/query.sh tickets/c-0008/T-00001
+}
+(HTTP 200, 3.469129s)
+x-request-charge: 1.00
+
+## Q2 - one customer's history: single-partition
+$ tools/query.sh 'tickets?customer=c-0008'
+{
+  "count": 5,
+  "scope": "single-partition",
+  "items": [
+    {
+      "id": "T-00034",
+      "createdAt": "2026-12-09T19:50:00+00:00",
+      "category": null,
+      "sentiment": null,
+      "priority": null,
+      "ai_status": "pending"
+    },
+    {
+      "id": "T-00010",
+      "createdAt": "2026-12-08T11:02:00+00:00",
+      "category": "shipping",
+      "sentiment": "negative",
+      "priority": "medium",
+      "ai_status": "done"
+    },
+    {
+      "id": "T-00012",
+      "createdAt": "2026-12-04T11:26:00+00:00",
+      "category": null,
+      "sentiment": null,
+      "priority": null,
+      "ai_status": "pending"
+    },
+    {
+      "id": "T-00009",
+      "createdAt": "2026-12-03T04:03:00+00:00",
+      "category": null,
+      "sentiment": null,
+      "priority": null,
+      "ai_status": "pending"
+    },
+    {
+      "id": "T-00001",
+      "createdAt": "2026-12-03T02:19:00+00:00",
+      "category": "technical",
+      "sentiment": "negative",
+      "priority": "high",
+      "ai_status": "done"
+    }
+  ]
+}
+(HTTP 200, 3.592361s)
+x-request-charge: 3.03
+
+
+## Q3 - dashboard: negative technical tickets, all customers: cross-partition
+$ tools/query.sh 'tickets?category=technical&sentiment=negative'
+{
+  "count": 5,
+  "scope": "cross-partition",
+  "items": [
+    {
+      "id": "T-00003",
+      "customerId": "c-0003",
+      "category": "technical",
+      "sentiment": "negative",
+      "priority": "high"
+    },
+    {
+      "id": "T-00020",
+      "customerId": "c-0006",
+      "category": "technical",
+      "sentiment": "negative",
+      "priority": "high"
+    },
+    {
+      "id": "T-00026",
+      "customerId": "c-0005",
+      "category": "technical",
+      "sentiment": "negative",
+      "priority": "high"
+    },
+    {
+      "id": "T-00001",
+      "customerId": "c-0008",
+      "category": "technical",
+      "sentiment": "negative",
+      "priority": "high"
+    },
+    {
+      "id": "T-00021",
+      "customerId": "c-0002",
+      "category": "technical",
+      "sentiment": "negative",
+      "priority": "high"
+    }
+  ]
+}
+(HTTP 200, 3.129125s)
+x-request-charge: 3.16
+
+
+## Same queries directly against Cosmos DB, to compare charges
+$ python3 tools/db.py sql "SELECT * FROM c WHERE c.customerId = 'c-0008'" c-0008
+(5 rows, 2.97 RU on the last page, single-partition)
+$ python3 tools/db.py sql "SELECT * FROM c WHERE c.customerId = 'c-0008'" 
+(5 rows, 2.96 RU on the last page, cross-partition)
+$ python3 tools/db.py sql "SELECT * FROM c WHERE c.category = 'technical' AND c.sentiment = 'negative'" 
+(6 rows, 3.12 RU on the last page, cross-partition)
+$ python3 tools/db.py sql "SELECT * FROM c WHERE c.category = 'billing' ORDER BY c.createdAt DESC" 
+(9 rows, 3.16 RU on the last page, cross-partition)
+$ python3 tools/db.py sql "SELECT VALUE COUNT(1) FROM c WHERE c.ai_status = 'pending'" 
+(1 rows, 2.99 RU on the last page, cross-partition)
+
+## Cost of one write (re-upsert of an existing 1.5 KB ticket, body unindexed)
+document size: 968 bytes
+upsert (replace): 10.29 RU

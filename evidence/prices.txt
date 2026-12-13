@@ -1,0 +1,24 @@
+# Azure Retail Prices API, fetched 2026-12-13T13:03:52Z, USD, France Central, General Block Blob v2, LRS
+Hot LRS      Hot LRS Data Stored                  0.019200 per 1 GB/Month
+Hot LRS      Hot LRS Write Operations             0.059000 per 10K
+Hot LRS      Hot Read Operations                  0.004700 per 10K
+Cool LRS     Cool Data Retrieval                  0.011000 per 1 GB
+Cool LRS     Cool LRS Data Stored                 0.010500 per 1 GB/Month
+Cool LRS     Cool LRS Write Operations            0.110000 per 10K
+Cool LRS     Cool Read Operations                 0.011000 per 10K
+Archive LRS  Archive Data Retrieval               0.021000 per 1 GB
+Archive LRS  Archive LRS Data Stored              0.001800 per 1 GB/Month
+Archive LRS  Archive LRS Write Operations         0.120000 per 10K
+Archive LRS  Archive Priority Data Retrieval      0.125000 per 1 GB
+Archive LRS  Archive Priority Read Operations     62.500000 per 10K
+Archive LRS  Archive Read Operations              5.300000 per 10K
+
+# Cosmos DB serverless
+Azure Cosmos DB                          100 RU/s                                   0.000000 per 1/Hour
+Azure Cosmos DB                          100 RU/s                                   0.010000 per 1/Hour
+Azure Cosmos DB                          Data Stored                                0.000000 per 1 GB/Month
+Azure Cosmos DB                          Data Stored                                0.312500 per 1 GB/Month
+Azure Cosmos DB Analytics Storage        Standard Data Stored                       0.020000 per 1 GB/Month
+Azure DocumentDB                         General Purpose Storage Data Stored        0.133000 per 1 GB/Month
+Azure DocumentDB                         General Purpose Storage Free Data Stored   0.000000 per 1 GB/Month
+Azure Cosmos DB serverless         RUs                          1M RUs                             0.297000 per 1M

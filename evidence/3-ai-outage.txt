@@ -1,0 +1,94 @@
+# AI failure test, 13 Dec 2026 (UTC). The model is made unreachable; tickets must be stored, not lost.
+
+## 1. Break the AI endpoint (an unresolvable host)
+$ az functionapp config appsettings set -n func-cc-a4-cdded8 --settings AI_ENDPOINT=https://ai-unreachable.invalid
+13:29:42 settings changed (the app restarts)
+
+## 2. Upload three new tickets
+$ tools/upload.sh OUT-00001.json
+13:30:28 uploaded OUT-00001.json
+$ tools/upload.sh OUT-00002.json
+13:30:29 uploaded OUT-00002.json
+$ tools/upload.sh OUT-00003.json
+13:30:29 uploaded OUT-00003.json
+
+## 3. In Cosmos DB: stored, queryable, marked pending with the error
+$ python3 tools/db.py sql "SELECT c.id, c.customerId, c.ai_status, c.aiTries, c.aiError, c.orderIds, c.ingestedAt FROM c WHERE STARTSWITH(c.id,'OUT-')"
+[
+  {
+    "id": "OUT-00001",
+    "customerId": "c-0002",
+    "ai_status": "pending",
+    "aiTries": 1,
+    "aiError": "gave up after 4 attempts: network: <urlopen error [Errno -2] Name or service not known>",
+    "orderIds": [],
+    "ingestedAt": "2026-12-13T13:30:33.396850+00:00"
+  },
+  {
+    "id": "OUT-00002",
+    "customerId": "c-0004",
+    "ai_status": "pending",
+    "aiTries": 1,
+    "aiError": "gave up after 4 attempts: network: <urlopen error [Errno -2] Name or service not known>",
+    "orderIds": [],
+    "ingestedAt": "2026-12-13T13:30:33.310702+00:00"
+  },
+  {
+    "id": "OUT-00003",
+    "customerId": "c-0009",
+    "ai_status": "pending",
+    "aiTries": 1,
+    "aiError": "gave up after 4 attempts: network: <urlopen error [Errno -2] Name or service not known>",
+    "orderIds": [
+      "ORD-538485"
+    ],
+    "ingestedAt": "2026-12-13T13:30:33.934170+00:00"
+  }
+]
+(3 rows, 2.91 RU on the last page, cross-partition)
+
+## 4. Restore the endpoint - no other action; the retry_pending timer (every 5 min) should finish the job
+$ az functionapp config appsettings set -n func-cc-a4-cdded8 --settings AI_ENDPOINT=https://ai-cc-a4-cdded8.cognitiveservices.azure.com/
+13:31:04 endpoint restored
+
+## 5. After the next timer run: classified, aiTries=2 (ingest + one timer retry)
+$ python3 tools/db.py sql "SELECT c.id, c.ai_status, c.aiTries, c.aiAttempts, c.category, c.sentiment, c.priority, c.ai.summary, c.ingestedAt, c.updatedAt FROM c WHERE STARTSWITH(c.id,'OUT-')"
+[
+  {
+    "id": "OUT-00001",
+    "ai_status": "done",
+    "aiTries": 2,
+    "aiAttempts": 1,
+    "category": "shipping",
+    "sentiment": "positive",
+    "priority": "low",
+    "summary": "Keyboard arrived early and works perfectly, customer expresses gratitude.",
+    "ingestedAt": "2026-12-13T13:30:33.396850+00:00",
+    "updatedAt": "2026-12-13T13:35:02.000054+00:00"
+  },
+  {
+    "id": "OUT-00002",
+    "ai_status": "done",
+    "aiTries": 2,
+    "aiAttempts": 1,
+    "category": "shipping",
+    "sentiment": "positive",
+    "priority": "low",
+    "summary": "Customer pleased with early delivery and perfect laptop performance.",
+    "ingestedAt": "2026-12-13T13:30:33.310702+00:00",
+    "updatedAt": "2026-12-13T13:35:02.600869+00:00"
+  },
+  {
+    "id": "OUT-00003",
+    "ai_status": "done",
+    "aiTries": 2,
+    "aiAttempts": 1,
+    "category": "shipping",
+    "sentiment": "neutral",
+    "priority": "low",
+    "summary": "Customer requests to change delivery address for order ORD-538485, not urgent as shipment is next month.",
+    "ingestedAt": "2026-12-13T13:30:33.934170+00:00",
+    "updatedAt": "2026-12-13T13:35:03.200708+00:00"
+  }
+]
+(3 rows, 2.93 RU on the last page, cross-partition)
