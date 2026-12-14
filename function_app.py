@@ -141,7 +141,10 @@ def list_tickets(req: func.HttpRequest) -> func.HttpResponse:
     select = ", ".join(f"c.{f}" for f in PUBLIC_FIELDS)
     sql = f"SELECT {select} FROM c" + (f" WHERE {' AND '.join(where)}" if where else "") \
         + " ORDER BY c.createdAt DESC"
-    limit = min(int(p.get("limit", "50")), 200)
+    try:
+        limit = min(int(p.get("limit", "50")), 200)
+    except ValueError:
+        return as_json({"error": "limit must be an integer"}, 400)
     items, ru = store.query(sql, params, partition=customer, limit=limit)
     return as_json({"count": len(items), "scope": "single-partition" if customer
                     else "cross-partition", "items": items}, ru=ru)

@@ -178,7 +178,7 @@ counts as a failed attempt.
 | Concern | What the pipeline does | Evidence |
 |:--|:--|:--|
 | **Rate limits** | On **429**, wait for the service's `retry-after-ms`/`Retry-After` (capped at 30 s), otherwise exponential backoff with ±20 % jitter, for at most 4 attempts. Then give up *for now*: the ticket is stored as `pending`. The timer re-tries at most 20 pending tickets per run, so a backlog cannot cause its own 429 storm | `tests/test_ai.py`, `evidence/2-rate-limit-*.txt` |
-| **Latency** | Measured 1.5–3.0 s per call (vs 1.00 RU and a few ms for a Cosmos point read). Hard 20 s timeout per call. The query API never calls the model, and classification happens in the background trigger | `evidence/1-end-to-end.txt` (`aiLatencyMs`) |
+| **Latency** | Measured 1.56 s for the end-to-end ticket (`aiLatencyMs: 1564`; the latency of other calls was not captured) (vs 1.00 RU and a few ms for a Cosmos point read). Hard 20 s timeout per call. The query API never calls the model, and classification happens in the background trigger | `evidence/1-end-to-end.txt` (`aiLatencyMs`) |
 | **Failure** | Transient errors (timeouts, DNS, 5xx, invalid output) are retried. Non-transient ones (400 content filter, 401/403, 404) are **not** retried and are stored as `rejected` with the error. After 5 attempts across runs a ticket becomes `failed`. Nothing is dropped: the ticket and its deterministic fields are always in the database | `tests/test_ai.py`, `evidence/3-ai-outage.txt` |
 | **Duplicates** | Event Grid delivers at least once. If the stored ticket has the same content hash and `ai_status = done`, ingest skips the model call. Re-uploading T-00001 in the burst cost no tokens | `evidence/2-rate-limit-status.txt` |
 
@@ -197,8 +197,9 @@ seconds to a deployment deliberately sized at **1,000 tokens per minute**:
   minute, *a fifth of the nominal TPM*. Azure counts a request's prompt **plus its
   `max_tokens`** (≈ 350) against the quota *before* generating, and its `Retry-After` pushes
   a sequential retrier into the next window.
-- At 13:22 I raised the deployment to 10K TPM (one command, in place). The remaining 19
-  tickets were classified within 4 minutes. **All 40 done by 13:29, 0 failed, 0 lost.**
+- At 13:22 I raised the deployment to 10K TPM (one command, in place; this command is not
+  captured in `evidence/`). The remaining 19 tickets (pending at the 13:22:03 snapshot) were
+  all classified by the 13:29:08 snapshot, about 7 minutes later. **All 40 done by 13:29, 0 failed, 0 lost.**
 - The re-uploaded T-00001 was skipped as a duplicate: no model call, original timestamps kept.
 
 **Failure** ([`evidence/3-ai-outage.txt`](evidence/3-ai-outage.txt)). I pointed `AI_ENDPOINT` at
@@ -254,11 +255,15 @@ Each component's ceiling, from my own measurements and this subscription's quota
 | Component | Ceiling | In tickets or queries per second |
 |:--|:--|--:|
 | **Azure OpenAI, as deployed** | 1,000 TPM; measured **1 ticket/min** under sustained load (each request reserves ≈ 350 tokens: prompt + `max_tokens`) | **0.017 tickets/s** |
-| Azure OpenAI, whole subscription quota | 200,000 TPM ([`ai-quota.txt`](evidence/ai-quota.txt)) ÷ 350 reserved per call | **~9.5 tickets/s** |
+| Azure OpenAI, whole subscription quota | 200,000 TPM (listed as `OpenAI.GlobalStandard.gpt4.1-mini … 200.0`, in units of 1,000 TPM, in [`ai-quota.txt`](evidence/ai-quota.txt)) ÷ 350 reserved per call | **~9.5 tickets/s** |
 | Cosmos DB serverless (per container) | Microsoft's documented serverless ceiling of 5,000 RU/s ÷ 10.29 RU per upsert (measured) | ~485 writes/s |
 | Flex Consumption | 100 instances (default max) × 16 concurrent executions, ~2 s each (dominated by the model call) | ~800 tickets/s |
 | Blob Storage | 20,000 requests/s per account ÷ ~5 operations per ticket | ~4,000 tickets/s |
 | Event Grid | Thousands of events/s per topic | not a constraint |
+
+The per-ticket figures (10.29 RU, 350 tokens, 1 ticket/min) are measured. The service ceilings
+(5,000 RU/s serverless, 100 × 16 Flex executions, 20,000 requests/s per storage account) are
+Microsoft's documented limits (linked in Sources), not measurements of mine.
 
 **The AI service saturates first, by more than an order of magnitude.** Even with the whole
 200K TPM subscription quota on one deployment, ingestion tops out at 200,000 / 350 ≈
@@ -269,7 +274,10 @@ idle: the database at ~2 % of a serverless container's write ceiling, the Functi
 
 The measurement also points at a cheap lever. Because the quota counts *reserved* tokens,
 cutting `max_tokens` from 150 to the ~60 that a classification actually needs would raise
-throughput per TPM by about 40 % without buying any quota.
+throughput per TPM by about 35 % without buying any quota (≈ 350 reserved tokens per call
+falls to ≈ 260; 350 ÷ 260 ≈ 1.35). The ≈ 350 is an upper-bound estimate: T-00001 used
+`aiTokens: 203` in total ([`1-end-to-end.txt`](evidence/1-end-to-end.txt)), so its prompt is at
+most 203 tokens, and 203 + 150 = 353.
 
 On the **query** side (no AI involved) the first limit is Cosmos DB. Serverless caps a
 container at 5,000 RU/s, which is ~5,000 point reads/s, a tenth of the 50,000 queries/s in
@@ -303,7 +311,8 @@ after `maxDequeueCount` it goes to a poison queue (Session 7), instead of my han
   handle `ai = null`.
 - **Complexity.** There is one more component, plus poison-queue handling and idempotent
   consumers (a message can be delivered twice).
-- **Money (small).** Storage queue operations are $0.004 per 10K. Three per ticket (put,
+- **Money (small).** Storage queue operations are about $0.004 per 10K (from the Azure
+  Storage pricing page; this price is not in `evidence/prices.txt`). Three per ticket (put,
   get, delete) for 1 M tickets is $1.20 a month.
 
 It does **not** raise the ceiling from C.2. It turns a 429 storm into an orderly backlog. To
@@ -353,6 +362,7 @@ I used Claude (Anthropic) through Claude Code as an assistant.
 It helped design and write the pipeline, the tests and the deploy script, ran the Azure deployment and tests with me,
 and helped structure this README. I reviewed the design decisions (partition key, tiers, retry policy) and the arithmetic with Claude's help. 
 Every measurement comes from my own deployment on 13 Dec 2026, captured in `evidence/`.
+A final audit/fix pass of README and evidence consistency was done with an AI coding agent (Claude Code) on 14 Dec 2026.
 
 ## Sources
 
@@ -363,3 +373,17 @@ Every measurement comes from my own deployment on 13 Dec 2026, captured in `evid
   *Cosmos DB partitioning*, *hierarchical partition keys*, *serverless limits*;
   *Identity-based connections for Azure Functions*; *Flex Consumption deployment storage*;
   *Blob access tiers* and *lifecycle management*.
+
+Links (read 13–14 Dec 2026):
+
+- Prices: [Azure Retail Prices API](https://prices.azure.com/api/retail/prices) (queried 13 Dec 2026, output in [`evidence/prices.txt`](evidence/prices.txt));
+  [Queue Storage pricing](https://azure.microsoft.com/pricing/details/storage/queues/)
+- [Azure OpenAI quotas and limits](https://learn.microsoft.com/azure/ai-services/openai/quotas-limits)
+- [Cosmos DB partitioning](https://learn.microsoft.com/azure/cosmos-db/partitioning-overview),
+  [hierarchical partition keys](https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys),
+  [serverless](https://learn.microsoft.com/azure/cosmos-db/serverless)
+- [Identity-based connections for Azure Functions](https://learn.microsoft.com/azure/azure-functions/functions-reference#configure-an-identity-based-connection),
+  [Flex Consumption plan](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)
+- [Blob access tiers](https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview),
+  [lifecycle management](https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview),
+  [storage account scalability targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)
