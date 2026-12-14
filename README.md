@@ -349,11 +349,10 @@ a CDN, and the data calls still go to the region.
 
 ## AI use
 
-I used Claude (Anthropic) through Claude Code as an assistant. It helped design and write the
-pipeline, the tests and the deploy script, ran the Azure deployment and tests with me, and
-helped draft this README. I reviewed the design decisions (partition key, tiers,
-retry policy) and the arithmetic. Every measurement comes from my own deployment on
-13 Dec 2026, captured in `evidence/`.
+I used Claude (Anthropic) through Claude Code as an assistant. 
+It helped design and write the pipeline, the tests and the deploy script, ran the Azure deployment and tests with me,
+and helped structure this README. I reviewed the design decisions (partition key, tiers, retry policy) and the arithmetic with Claude's help. 
+Every measurement comes from my own deployment on 13 Dec 2026, captured in `evidence/`.
 
 ## Sources
 
