@@ -1,0 +1,16 @@
+# Raising the AI deployment from 1K to 10K TPM during the burst test (13 Dec 2026, times UTC).
+# This output was not saved to evidence/ at the time. It is copied verbatim from the
+# Claude Code session log of that run (tool result for this command), recovered 14 Dec 2026.
+
+$ date -u +%T && az cognitiveservices account deployment create -g $RG -n $AI \
+    --deployment-name $AI_DEPLOYMENT --model-name gpt-4.1-mini --model-version 2025-04-14 \
+    --model-format OpenAI --sku-name GlobalStandard --sku-capacity 10 \
+    --query "{name:name,capacityK_TPM:sku.capacity,state:properties.provisioningState}" -o json \
+  && date -u +%T
+13:22:33
+{
+  "capacityK_TPM": 10,
+  "name": "triage",
+  "state": "Succeeded"
+}
+13:22:36

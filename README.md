@@ -197,8 +197,8 @@ seconds to a deployment deliberately sized at **1,000 tokens per minute**:
   minute, *a fifth of the nominal TPM*. Azure counts a request's prompt **plus its
   `max_tokens`** (≈ 350) against the quota *before* generating, and its `Retry-After` pushes
   a sequential retrier into the next window.
-- At 13:22 I raised the deployment to 10K TPM (one command, in place; this command is not
-  captured in `evidence/`). The remaining 19 tickets (pending at the 13:22:03 snapshot) were
+- At 13:22 I raised the deployment to 10K TPM: one command, in place, `Succeeded` in 3 s
+  (13:22:33 → 13:22:36, [`evidence/2b-tpm-raise.txt`](evidence/2b-tpm-raise.txt)). The remaining 19 tickets (pending at the 13:22:03 snapshot) were
   all classified by the 13:29:08 snapshot, about 7 minutes later. **All 40 done by 13:29, 0 failed, 0 lost.**
 - The re-uploaded T-00001 was skipped as a duplicate: no model call, original timestamps kept.
 
@@ -350,6 +350,7 @@ a CDN, and the data calls still go to the region.
 | `keyless.txt` | Keys off on storage, Cosmos DB and AI; app settings without secrets; the app identity's roles; a key-based call refused |
 | `1-end-to-end.txt` | One ticket: upload → Event Grid → ingest → AI → Cosmos DB → query API; malformed `bad.json` rejected |
 | `2-rate-limit-status.txt` | 40-ticket burst against 1K TPM: status in the database minute by minute until all are classified |
+| `2b-tpm-raise.txt` | The `az` command that raised the deployment from 1K to 10K TPM at 13:22 and its output (recovered verbatim from the session log) |
 | `2-rate-limit-metrics.txt` | Azure OpenAI request counts by HTTP status (200 vs 429) during the burst |
 | `3-ai-outage.txt` | AI endpoint made unreachable: tickets stored as `pending`; endpoint restored: the timer completes them |
 | `4-queries.txt` | The query API: point read, single-partition and cross-partition queries, with RU charges |
